@@ -346,6 +346,13 @@ em { font-family: var(--font-display); font-style: italic; font-weight: 400; }
 .pair span { color: var(--muted); font-size: 0.78rem; }
 .pair:hover strong { color: var(--red); }
 
+/* Shop locations open Google Maps */
+.map-link { align-items: center; display: inline-flex; gap: 0.35rem; }
+.map-link .pin { flex-shrink: 0; opacity: 0.8; }
+.map-link:hover { color: var(--gold); }
+.story .map-link { border-bottom: 1px solid currentColor; }
+.story .map-link:hover { color: var(--red); }
+
 /* Reveal on scroll */
 .reveal-ready [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: calc(var(--d, 0) * 70ms); }
 .reveal-ready [data-reveal].is-visible { opacity: 1; transform: none; }
@@ -471,8 +478,8 @@ body.is-checkout .site-chrome { display: none; }
     </div>
     <div class="footer-col">
       <h3>Visit us</h3>
-      <p>District 5 — Bazarna</p>
-      <p>City Stars — First Floor</p>
+      <a class="map-link" href="https://maps.app.goo.gl/qARLHNZTEMdoQXvZ8" target="_blank" rel="noopener noreferrer"><svg class="pin" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11A6.5 6.5 0 0 1 18.5 10c0 4.9-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.3" fill="currentColor"/></svg>District 5 — Bazarna</a>
+      <a class="map-link" href="https://maps.app.goo.gl/Sk7Ng3ZJFCaENH5s8" target="_blank" rel="noopener noreferrer"><svg class="pin" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11A6.5 6.5 0 0 1 18.5 10c0 4.9-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.3" fill="currentColor"/></svg>City Stars — First Floor</a>
       <a href="https://www.instagram.com/halakwkerdan/" target="_blank" rel="noopener noreferrer">Instagram</a>
     </div>
   </div>
@@ -656,7 +663,7 @@ function homePage() {
         <span lang="ar" dir="rtl">حكايتنا</span>
         <h2 id="our-story">Made by hand, <em>by Naglaa Salem</em></h2>
         <p>Every piece at Halak w Kerdaan is designed and handmade by Naglaa Salem. Gold-plated brass shaped by hand, turquoise and pearls, and stones in Egypt's own colours — the reds of Khayameya tents and the blues of Nubian walls. No two pieces are ever the same.</p>
-        <p class="story-visit">Visit us · District 5 — Bazarna · City Stars — First Floor</p>
+        <p class="story-visit">Visit us · <a class="map-link" href="https://maps.app.goo.gl/qARLHNZTEMdoQXvZ8" target="_blank" rel="noopener noreferrer">District 5 — Bazarna</a> · <a class="map-link" href="https://maps.app.goo.gl/Sk7Ng3ZJFCaENH5s8" target="_blank" rel="noopener noreferrer">City Stars — First Floor</a></p>
       </div>
       <div class="arch" data-reveal style="--d:1"><img src="${img(DATA.story)}" alt="Halak w Kerdaan pieces displayed at the shop" loading="lazy"></div>
     </div>
