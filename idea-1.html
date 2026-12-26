@@ -996,6 +996,8 @@ refresh();
   const pieces = (l) => l.products.filter((h) => A.product(h));
   const total = (l) => pieces(l).reduce((s, h) => s + A.product(h).price, 0);
   const route = () => A.mode === 'route';
+  // Page addresses: the website has a real file per page (adapter url), the main design uses #/ addresses
+  const url = (kind, h) => (A.url ? A.url(kind, h) : `#/${kind}${h ? '/' + h : ''}`);
 
   // A link in the main design, a button in the ideas
   const go = (attrs, href, cls, inner) => route()
@@ -1007,7 +1009,7 @@ refresh();
     const inner = `<span class="hkl-card-media"><img src="${A.photo(l.photo)}" alt="The ${esc(l.title)} look" loading="lazy"><span class="hkl-count">${pieces(l).length} pieces</span></span>
       <span class="hkl-card-text"><span class="hkl-ar" lang="ar" dir="rtl">${l.ar}</span><strong>${esc(l.title)}</strong><span class="hkl-price">${A.money(total(l))}</span></span>`;
     return route()
-      ? `<a class="hkl-card" data-c="${l.color}" href="#/looks/${l.handle}">${inner}</a>`
+      ? `<a class="hkl-card" data-c="${l.color}" href="${url('looks' + (A.url ? '-one' : ''), l.handle)}">${inner}</a>`
       : `<button type="button" class="hkl-card" data-c="${l.color}" data-hkl-open="${l.handle}">${inner}</button>`;
   }
   function rail(list, name = 'Looks') {
@@ -1021,7 +1023,7 @@ refresh();
   function home() {
     const featured = looks().filter((l) => l.featured);
     return `<div class="hkl">${rail(featured.length ? featured : looks(), 'Featured looks')}
-      <div class="hkl-foot">${go('data-hkl-all', '#/looks', 'hkl-btn hkl-btn--line', `See all ${looks().length} looks`)}</div></div>`;
+      <div class="hkl-foot">${go('data-hkl-all', url('looks'), 'hkl-btn hkl-btn--line', `See all ${looks().length} looks`)}</div></div>`;
   }
 
   /* ---------- All looks: filters, sort, load more ---------- */
@@ -1083,7 +1085,7 @@ refresh();
         <ul class="hkl-tags">${l.tags.map((t) => `<li>${esc(label(COLOURS, t))}</li>`).join('')}<li>${esc(label(OCCASIONS, l.occasion))}</li></ul>
         <ol class="hkl-pieces">${ps.map((h, i) => { const p = A.product(h);
           return `<li data-hkl-row="${h}"><span class="hkl-num" aria-hidden="true">${i + 1}</span>
-            ${go(`data-hkl-piece="${h}"`, `#/products/${h}`, 'hkl-piece', `<img src="${p.img}" alt="" loading="lazy"><span><strong>${esc(p.name)}</strong><small>${esc(p.type)}${p.sold ? ` · ${typeof p.sold === 'string' ? p.sold.toLowerCase() : 'sold'}` : A.inBag(h) ? ' · in your bag' : ''}</small></span>`)}
+            ${go(`data-hkl-piece="${h}"`, url('products', h), 'hkl-piece', `<img src="${p.img}" alt="" loading="lazy"><span><strong>${esc(p.name)}</strong><small>${esc(p.type)}${p.sold ? ` · ${typeof p.sold === 'string' ? p.sold.toLowerCase() : 'sold'}` : A.inBag(h) ? ' · in your bag' : ''}</small></span>`)}
             <span class="hkl-pp">${A.money(p.price)}</span></li>`; }).join('')}</ol>
         <div class="hkl-total"><span>The whole look · ${ps.length} pieces</span><strong>${A.money(total(l))}</strong></div>
         ${addButton(l)}
@@ -1108,7 +1110,7 @@ refresh();
     box.querySelectorAll('[data-hkl-row]').forEach((r) => r.classList.toggle('is-active', !wasOpen && r.dataset.hklRow === h));
     if (wasOpen) { pop.hidden = true; return; }
     dot.classList.add('is-active');
-    pop.innerHTML = `<img src="${p.img}" alt=""><span><strong>${esc(p.name)}</strong><small>${A.money(p.price)}</small>${go(`data-hkl-piece="${h}"`, `#/products/${h}`, 'hkl-view', 'View piece')}</span>`;
+    pop.innerHTML = `<img src="${p.img}" alt=""><span><strong>${esc(p.name)}</strong><small>${A.money(p.price)}</small>${go(`data-hkl-piece="${h}"`, url('products', h), 'hkl-view', 'View piece')}</span>`;
     pop.style.left = x <= 55 ? `calc(${x}% + 24px)` : 'auto';
     pop.style.right = x > 55 ? `calc(${100 - x}% + 24px)` : 'auto';
     pop.style.top = `${Math.min(Math.max(y, 12), 88)}%`;
@@ -1215,7 +1217,7 @@ refresh();
   window.HKLooks = {
     init(adapter) {
       A = adapter;
-      if (A.mode === 'overlay') {
+      if (A.mode === 'overlay' || A.mount) {
         for (const sel of A.mount || []) {
           const el = document.querySelector(sel);
           if (el) { el.insertAdjacentHTML('afterend', `<div class="hkl-home">${home()}</div>`); break; }

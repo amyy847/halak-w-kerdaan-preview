@@ -1,16 +1,9 @@
-# Halak w Kerdaan — design preview
+# Halak w Kerdaan website
 
-Single-page previews of the Halak w Kerdaan (حلق وكردان) online store design, for client review.
-A "Design options" tab bar at the top of every page switches between them:
+The Halak w Kerdaan (حلق وكردان) website, currently a preview for client review.
 
-| Page | Option |
-|---|---|
-| `index.html` | Main design |
-| `idea-1.html` | 1 · The Vitrine |
-| `idea-2.html` | 2 · Three Doors |
-| `idea-3.html` | 3 · Khayameya Patchwork |
-| `idea-4.html` | 4 · Original layout, smaller photos |
+- `index.html` is the home page. Every collection, piece and look has its own page, plus our story, delivery, care, contact and privacy.
+- `assets/` holds the shared styles, scripts, fonts and photos.
+- `main-design.html` and `idea-1.html` to `idea-3.html` are the earlier design options.
 
-These are design previews only: products, prices and the checkout are for demonstration. No orders are placed and no payments are taken.
-
-Built with `python design-options/build-options.py` in the main project (fonts are embedded, so the pages work offline too).
+Names, prices, descriptions and policies are placeholders until the client confirms them. The site is in test mode: no orders are sent and no payments are taken.
