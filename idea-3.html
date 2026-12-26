@@ -1049,6 +1049,7 @@ refresh();
   /* ---------- One look ---------- */
   function addButton(l) {
     const ps = pieces(l), left = ps.filter((h) => !A.inBag(h) && !A.product(h).sold);
+    if (!left.length && !ps.some((h) => A.inBag(h))) return '<button type="button" class="hkl-btn hkl-btn--block" disabled>Not available right now</button>';
     if (!left.length) return '<button type="button" class="hkl-btn hkl-btn--block hkl-btn--done" data-hkl-bag>The whole look is in your bag — view bag</button>';
     return `<button type="button" class="hkl-btn hkl-btn--block" data-hkl-add="${l.handle}">${left.length === ps.length ? 'Add the whole look to bag' : `Add the other ${left.length} piece${left.length > 1 ? 's' : ''} to bag`}</button>`;
   }
@@ -1070,7 +1071,7 @@ refresh();
         <ul class="hkl-tags">${l.tags.map((t) => `<li>${esc(label(COLOURS, t))}</li>`).join('')}<li>${esc(label(OCCASIONS, l.occasion))}</li></ul>
         <ol class="hkl-pieces">${ps.map((h, i) => { const p = A.product(h);
           return `<li data-hkl-row="${h}"><span class="hkl-num" aria-hidden="true">${i + 1}</span>
-            ${go(`data-hkl-piece="${h}"`, `#/products/${h}`, 'hkl-piece', `<img src="${p.img}" alt="" loading="lazy"><span><strong>${esc(p.name)}</strong><small>${esc(p.type)}${p.sold ? ' · sold' : A.inBag(h) ? ' · in your bag' : ''}</small></span>`)}
+            ${go(`data-hkl-piece="${h}"`, `#/products/${h}`, 'hkl-piece', `<img src="${p.img}" alt="" loading="lazy"><span><strong>${esc(p.name)}</strong><small>${esc(p.type)}${p.sold ? ` · ${typeof p.sold === 'string' ? p.sold.toLowerCase() : 'sold'}` : A.inBag(h) ? ' · in your bag' : ''}</small></span>`)}
             <span class="hkl-pp">${A.money(p.price)}</span></li>`; }).join('')}</ol>
         <div class="hkl-total"><span>The whole look · ${ps.length} pieces</span><strong>${A.money(total(l))}</strong></div>
         ${addButton(l)}
@@ -1223,7 +1224,7 @@ HKLooks.init({
   mode: 'overlay',
   looks: HK_LOOKS.looks,
   photo: (k) => HK_LOOKS.photos[k] || IMG[k],
-  product: (h) => P[h] ? { name: P[h].name, price: P[h].price, img: IMG[P[h].img], type: COLS[P[h].col].name } : null,
+  product: (h) => P[h] ? { name: P[h].name, price: P[h].price, img: IMG[P[h].img], type: COLS[P[h].col].name, sold: window.HKOrders ? HKOrders.off(h) : '' } : null,
   money,
   inBag: (h) => bag.includes(h),
   add: (hs) => { addToBag(hs); openPanel($('#bag-drawer')); },
