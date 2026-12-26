@@ -835,15 +835,20 @@ function hkStock(rows, now) {
       <p class="co-note">Your pieces are kept for you for ${ORDERS.holdHours} hours. Your name and address only go into your WhatsApp message to the shop; this website doesn't store them on a server.</p></form>`;
   }
 
-  // The message is in Arabic, so the shop can read it at a glance
+  // The order in Arabic, then in English. What the customer typed appears once, so the link stays short enough for WhatsApp.
   function message(o, f) {
-    const gov = GOVS.find((g) => g[0] === f.gov);
+    const gov = GOVS.find((g) => g[0] === f.gov), insta = f.pay === 'instapay', n = (x) => x.toLocaleString('en-US');
     return [
-      '*طلب جديد من موقع حلق وكردان*', o.order ? `رقم الطلب: ${o.order}` : '⚠️ القطع دي لسه مش محجوزة، برجاء التأكد إنها متاحة', '',
-      ...o.items.map((i, n) => `${n + 1}. ${COLS[P[i.id].col].ar}: ${i.name}\n    ${i.price.toLocaleString('en-US')} جنيه`), '',
-      `*الإجمالي: ${o.total.toLocaleString('en-US')} جنيه* (من غير التوصيل)`, `الدفع: ${f.pay === 'instapay' ? 'إنستاباي' : 'كاش عند الاستلام'}`, '',
-      `الاسم: ${f.name}`, `المحافظة: ${gov[1]}`, `العنوان: ${f.address}`, ...(f.note ? [`ملاحظات: ${f.note}`] : []),
-      ...(o.until ? ['', `محجوز لحد: ${when(o.until, 'ar-EG-u-nu-latn')}`] : [])
+      '*طلب جديد من موقع حلق وكردان*', o.order ? `رقم الطلب: ${o.order}` : '⚠️ القطع دي لسه مش محجوزة، برجاء التأكد إنها متاحة',
+      ...o.items.map((i, k) => `${k + 1}. ${COLS[P[i.id].col].ar}: ${i.name} (${n(i.price)} جنيه)`),
+      `*الإجمالي: ${n(o.total)} جنيه* (من غير التوصيل)`, `الدفع: ${insta ? 'إنستاباي' : 'كاش عند الاستلام'}`,
+      ...(o.until ? [`محجوز لحد: ${when(o.until, 'ar-EG-u-nu-latn')}`] : []), '',
+      '*New order from the Halak w Kerdaan website*', o.order ? `Order number: ${o.order}` : '⚠️ These pieces are not on hold yet. Please check they are available',
+      ...o.items.map((i, k) => `${k + 1}. ${i.name} (EGP ${n(i.price)})`),
+      `*Total: EGP ${n(o.total)}* (before delivery)`, `Payment: ${insta ? 'InstaPay' : 'Cash on delivery'}`,
+      ...(o.until ? [`On hold until: ${when(o.until)}`] : []), '',
+      '*بيانات العميل / Customer details*',
+      'الاسم / Name:', f.name, 'المحافظة / Governorate:', `${gov[1]} / ${gov[0]}`, 'العنوان / Address:', f.address, ...(f.note ? ['ملاحظات / Notes:', f.note] : [])
     ].join('\n');
   }
 

@@ -581,7 +581,7 @@ html.hkl-lock, html.hkl-lock body { overflow: hidden; }
 .co-done h3 { font-size: 22px; line-height: 1.2; }
 .co-done .ar { text-align: left; color: var(--teal); display: block; font-size: 32px; line-height: 1.1; }
 .co-until { background: var(--paper); border-left: 3px solid var(--teal); font-size: 15px; padding: 12px 14px; }
-.drawer .co-msg { direction: rtl; text-align: right; unicode-bidi: plaintext; background: var(--paper); border: 1px solid var(--line); font: 400 15px/1.6 var(--sans); margin: 0; overflow-wrap: anywhere; padding: 14px; white-space: pre-wrap; }
+.drawer .co-msg { direction: rtl; text-align: start; unicode-bidi: plaintext; background: var(--paper); border: 1px solid var(--line); font: 400 15px/1.6 var(--sans); margin: 0; overflow-wrap: anywhere; padding: 14px; white-space: pre-wrap; }
 .btn--wa { background: #0f7a40; border-color: #0f7a40; color: #fff; }
 .btn--wa:hover { background: #0b6032; border-color: #0b6032; color: #fff; }
 .co .link { align-self: center; background: none; border: 0; border-bottom: 1px solid currentColor; cursor: pointer; }
