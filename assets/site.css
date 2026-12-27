@@ -368,13 +368,13 @@ em { font-family: var(--display); font-style: italic; font-weight: 400; }
 .aq-c3 { bottom: 32px; left: 32px; transform: scaleY(-1); } .aq-c4 { bottom: 32px; right: 32px; transform: scale(-1); }
 .aq-new { right: 16%; top: 34px; transform: rotate(5deg); width: 146px; }
 .aq-new-b { bottom: 4px; left: max(13%, calc(50% - 520px)); transform: rotate(-3deg); width: 190px; }
-.aq-col-l { left: max(-14px, calc(50% - 650px)); top: 0; width: 250px; }
-.aq-col-r { left: calc(50% + 392px); bottom: 20px; width: 235px; }
+.aq-col-l { left: calc(50% - 592px); top: 14px; width: 188px; }
+.aq-col-r { left: calc(50% + 396px); bottom: 40px; width: 176px; }
 .aq-looks { left: 50%; top: -34px; transform: translateX(-50%); width: min(720px, 120%); opacity: 0.24; }
 .aq-ed-l { left: calc(50% - 632px); top: 9%; transform: rotate(12deg); width: 175px; }
 .aq-ed-r { bottom: -14px; right: -2%; width: clamp(170px, 19vw, 290px); }
 .o-editorial .ar, .o-story .ar { text-align: left; }
-.aq-sig-r { right: 0; top: 0; width: 170px; }
+.aq-sig-l { left: 0; top: 0; transform: scaleX(-1); width: 170px; }
 .aq-conf-top { left: 50%; top: 0; transform: translateX(-50%); width: max(100%, 1180px); }
 .o-confidence.has-aq { padding-top: 34px; }
 .aq-story-l { bottom: -16px; left: -62px; transform: rotate(-4deg); width: clamp(130px, 14vw, 220px); }
@@ -388,11 +388,11 @@ em { font-family: var(--display); font-style: italic; font-weight: 400; }
   .aq-hero-l { left: -34px; top: 24%; width: 138px; } .aq-hero-r { right: -30px; top: 76%; width: 138px; }
   .aq-c { opacity: 0.45; width: 66px; } .aq-c1, .aq-c3 { left: 22px; } .aq-c2, .aq-c4 { right: 22px; } .aq-c1, .aq-c2 { top: 22px; } .aq-c3, .aq-c4 { bottom: 22px; }
   .aq-new { right: 10%; top: 40px; width: 104px; } .aq-new-b { bottom: 8px; left: -14px; width: 122px; }
-  .aq-col-l { left: -46px; top: -20px; width: 150px; } .aq-col-r { bottom: 0; right: -40px; width: 140px; }
+  .aq-col-l { left: -34px; top: -6px; width: 116px; } .aq-col-r { bottom: 0; right: -30px; width: 108px; }
   .aq-looks { width: 100%; }
   .aq-conf-top { width: 780px; }
   .aq-ed-l { left: -34px; top: 40px; width: 140px; } .aq-ed-r { right: -34px; width: 190px; }
-  .aq-sig-r { width: 98px; }
+  .aq-sig-l { width: 98px; }
   .aq-story-l { bottom: auto; left: auto; right: -40px; top: -6px; width: 130px; } .aq-story { bottom: 10px; right: -60px; width: 230px; }
 }
 /* "Shop the whole look" — shared by the main design and the layout ideas.
