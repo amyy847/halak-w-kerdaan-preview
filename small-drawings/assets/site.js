@@ -752,7 +752,7 @@ function hkStock(rows, now) {
   // Every page starts from what the sheet last said, so a held piece never looks available while Google answers
   let stock = load('hk-stock', {}), order = load('hk-order', null), busy = false, changes = 0, checked = 0;
   const setStock = (s) => { stock = s; changes += 1; save('hk-stock', s); };
-  const current = () => { if (order && order.until && order.until <= Date.now()) { order = null; save('hk-order', null); } return order; };
+  const current = () => { if (order && (order.until || order.keep || 0) <= Date.now()) { order = null; save('hk-order', null); } return order; };
   const mine = (h) => !!current() && !!order.token && order.items.some((i) => i.id === h) && stock[h] === 'hold';
   const off = (h) => (stock[h] === 'sold' ? 'Sold' : stock[h] === 'hold' && !mine(h) ? 'Reserved' : '');
   async function refreshStock() {
@@ -760,7 +760,12 @@ function hkStock(rows, now) {
     checked = Date.now();
     try {
       const r = await api();
-      if (r.ok && before === changes) { setStock(r.items); apply(); } // an answer from before a new hold is out of date
+      if (r.ok && before === changes) {
+        setStock(r.items);
+        // the shop cancelled the order in the sheet
+        if (order && order.until && order.items.every((i) => stock[i.id] === 'available')) { order = null; save('hk-order', null); }
+        apply();
+      } // an answer from before a new hold is out of date
     } catch { /* keep what we knew; the hold itself checks again */ }
   }
   function apply() {
@@ -865,8 +870,7 @@ function hkStock(rows, now) {
       <p class="co-until">${held ? `Order <strong>${esc(order.order)}</strong> is kept for you until <strong>${when(order.until)}</strong>.` : "We couldn't put your pieces on hold just now. Send the order anyway and we'll check that they're still available."}</p>
       ${LIVE ? `<a class="btn btn--block btn--wa" target="_blank" rel="noopener" href="https://wa.me/${ORDERS.whatsapp}?text=${encodeURIComponent(order.text)}">Open WhatsApp and send</a>` : '<button class="btn btn--block" disabled>WhatsApp opens here when the shop is live</button>'}
       <p class="co-note">Your order isn't placed until you press send in WhatsApp. We'll reply to confirm it and the delivery cost. Please don't transfer any money before we reply.</p>
-      <p class="co-note">This is the message:</p><pre class="co-msg" lang="ar" dir="rtl">${esc(order.text)}</pre>
-      <button class="link" data-order-cancel>I changed my mind</button></div>`;
+      <p class="co-note">This is the message:</p><pre class="co-msg" lang="ar" dir="rtl">${esc(order.text)}</pre></div>`;
   }
 
   async function submit(el) {
@@ -897,7 +901,7 @@ function hkStock(rows, now) {
     }
     // No answer from the sheet must not lose the sale: the customer can still send it, clearly marked as not on hold
     order = r.ok ? { order: r.order, token: r.token, until: r.until, items: r.items, total: r.total }
-      : { order: '', token: (order && order.token) || '', until: 0, items: items.map((h) => ({ id: h, name: P[h].name, price: P[h].price })), total: sum(items) };
+      : { order: '', token: (order && order.token) || '', until: 0, keep: Date.now() + ORDERS.holdHours * 3600000, items: items.map((h) => ({ id: h, name: P[h].name, price: P[h].price })), total: sum(items) };
     order.text = message(order, f);
     save('hk-order', order);
     if (r.ok) setStock({ ...stock, ...Object.fromEntries(r.items.map((i) => [i.id, 'hold'])) });
@@ -909,30 +913,13 @@ function hkStock(rows, now) {
     $('#order-body h3').focus();
   }
 
-  async function cancel(btn) {
-    btn.disabled = true;
-    try {
-      if (order.token) await api({ action: 'release', token: order.token });
-    } catch { btn.disabled = false; toast("That didn't work. Please try again."); return; }
-    bag = order.items.map((i) => i.id);
-    if (order.token) setStock({ ...stock, ...Object.fromEntries(bag.map((h) => [h, 'available'])) });
-    order = null;
-    save('hk-order', null);
-    await refreshStock();
-    renderBag();
-    updateButtons();
-    openPanel($('#bag-drawer'));
-    toast('Your order is cancelled');
-  }
-
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-checkout],[data-order-show],[data-order-cancel],[data-open-bag]');
+    const t = e.target.closest('[data-checkout],[data-order-show],[data-open-bag]');
     if (!t) return;
     const d = t.dataset;
     if ('openBag' in d) refreshStock();
     else if ('checkout' in d) { form(); openPanel($('#order-drawer')); }
     else if ('orderShow' in d && current()) { done(); openPanel($('#order-drawer')); }
-    else if ('orderCancel' in d) cancel(t);
   });
   document.addEventListener('submit', (e) => { if (e.target.id === 'co-form') { e.preventDefault(); submit(e.target); } });
 
