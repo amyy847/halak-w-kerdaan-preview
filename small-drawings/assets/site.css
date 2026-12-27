@@ -366,21 +366,19 @@ em { font-family: var(--display); font-style: italic; font-weight: 400; }
 .aq-c { opacity: 0.5; width: clamp(74px, 11vw, 150px); }
 .aq-c1 { left: 32px; top: 32px; } .aq-c2 { right: 32px; top: 32px; transform: scaleX(-1); }
 .aq-c3 { bottom: 32px; left: 32px; transform: scaleY(-1); } .aq-c4 { bottom: 32px; right: 32px; transform: scale(-1); }
-.aq-new { right: 15%; top: 26px; transform: rotate(5deg); width: 200px; }
-.aq-new-b { bottom: -34px; right: 5%; transform: rotate(4deg); width: 210px; }
-.aq-col-l { left: calc(50% - 590px); top: 0; width: 250px; }
-.aq-col-r { left: calc(50% + 330px); bottom: 20px; width: 235px; }
+.aq-new { right: 16%; top: 34px; transform: rotate(5deg); width: 146px; }
+.aq-new-b { bottom: 4px; left: max(13%, calc(50% - 520px)); transform: rotate(-3deg); width: 190px; }
+.aq-col-l { left: max(-14px, calc(50% - 650px)); top: 0; width: 250px; }
+.aq-col-r { left: calc(50% + 392px); bottom: 20px; width: 235px; }
 .aq-looks { left: 50%; top: -34px; transform: translateX(-50%); width: min(720px, 120%); opacity: 0.24; }
-.aq-looks-l { left: max(7%, calc(50% - 570px)); top: 34px; width: 200px; }
-.aq-ed-l { left: calc(50% - 575px); top: 9%; transform: rotate(12deg); width: 175px; }
+.aq-ed-l { left: calc(50% - 632px); top: 9%; transform: rotate(12deg); width: 175px; }
 .aq-ed-r { bottom: -14px; right: -2%; width: clamp(170px, 19vw, 290px); }
 .o-editorial .ar, .o-story .ar { text-align: left; }
-.aq-sig-l { left: max(10%, calc(50% - 560px)); top: 34px; transform: rotate(-4deg); width: 185px; }
-.aq-sig-r { right: 0; top: 0; width: 215px; }
+.aq-sig-r { right: 0; top: 0; width: 170px; }
 .aq-conf-top { left: 50%; top: 0; transform: translateX(-50%); width: max(100%, 1180px); }
 .o-confidence.has-aq { padding-top: 34px; }
-.aq-story-l { bottom: -16px; left: -46px; transform: rotate(-4deg); width: clamp(130px, 14vw, 220px); }
-.aq-story { bottom: 34px; left: calc(50% + 330px); width: 320px; }
+.aq-story-l { bottom: -16px; left: -62px; transform: rotate(-4deg); width: clamp(130px, 14vw, 220px); }
+.aq-story { bottom: 34px; left: min(calc(50% + 420px), calc(100% - 262px)); width: 320px; }
 @media (max-width: 1100px) {
   .aq-col-l { left: -40px; } .aq-col-r { left: auto; right: -50px; }
   .aq-ed-l { left: -20px; } .aq-story { left: auto; right: -40px; }
@@ -389,12 +387,12 @@ em { font-family: var(--display); font-style: italic; font-weight: 400; }
   .aq { opacity: 0.27; }
   .aq-hero-l { left: -34px; top: 24%; width: 138px; } .aq-hero-r { right: -30px; top: 76%; width: 138px; }
   .aq-c { opacity: 0.45; width: 66px; } .aq-c1, .aq-c3 { left: 22px; } .aq-c2, .aq-c4 { right: 22px; } .aq-c1, .aq-c2 { top: 22px; } .aq-c3, .aq-c4 { bottom: 22px; }
-  .aq-new { right: 8%; width: 140px; } .aq-new-b { bottom: -20px; right: -40px; width: 150px; }
+  .aq-new { right: 10%; top: 40px; width: 104px; } .aq-new-b { bottom: 8px; left: -14px; width: 122px; }
   .aq-col-l { left: -46px; top: -20px; width: 150px; } .aq-col-r { bottom: 0; right: -40px; width: 140px; }
-  .aq-looks { width: 100%; } .aq-looks-l { display: none; }
+  .aq-looks { width: 100%; }
   .aq-conf-top { width: 780px; }
   .aq-ed-l { left: -34px; top: 40px; width: 140px; } .aq-ed-r { right: -34px; width: 190px; }
-  .aq-sig-l { left: -24px; top: 40px; width: 130px; } .aq-sig-r { width: 118px; }
+  .aq-sig-r { width: 98px; }
   .aq-story-l { bottom: auto; left: auto; right: -40px; top: -6px; width: 130px; } .aq-story { bottom: 10px; right: -60px; width: 230px; }
 }
 /* "Shop the whole look" — shared by the main design and the layout ideas.
@@ -589,6 +587,9 @@ html.hkl-lock, html.hkl-lock body { overflow: hidden; }
 .o-nav a[aria-current] { color: var(--red); }
 #look-row { display: none; }
 .card-name a { font-weight: 700; }
+/* "Complete the look" sits on one line across a row, whatever the length of the names above it */
+.o-grid .card { display: flex; flex-direction: column; }
+.o-grid .card-look { align-self: flex-start; margin-top: auto; }
 .card-name a:hover { color: var(--red); }
 .story-more { margin-top: 10px; }
 .o-editorial a.arch { display: block; }
@@ -711,9 +712,17 @@ html.hkl-lock, html.hkl-lock body { overflow: hidden; }
 .footer .ar { text-align: left; }
 
 /* ---------- Second version: small drawings as a quiet background, everywhere except the header ---------- */
-main, .o-looks, .o-editorial, .o-confidence, .o-story { background-image: url(small-drawings.svg); background-position: calc(50% + var(--sx, 0px)) var(--sy, 0px); background-size: var(--tile, 1440px) auto; }
+/* One layer runs down the whole page, above the section colours and below the content, so no section cuts a drawing. */
+main { isolation: isolate; position: relative; }
+main::before { background: url(small-drawings.svg) 50% 0 / 1440px auto; content: ''; inset: 0; pointer-events: none; position: absolute; z-index: 0; -webkit-mask-image: linear-gradient(transparent, #000 120px, #000 calc(100% - 150px), transparent); mask-image: linear-gradient(transparent, #000 120px, #000 calc(100% - 150px), transparent); }
+main > *, main > :is(.o-looks, .o-editorial, .o-confidence, .o-story) > * { position: relative; z-index: 1; }
+main > :is(.o-looks, .o-editorial, .o-confidence, .o-story) { isolation: auto; overflow: visible; position: static; z-index: auto; }
 .o-hero { background: var(--cream); }
-/* sections with their own colour start at another part of the picture, so neighbours don't show the same drawings */
-.o-looks { --sx: 90px; --sy: -700px; } .o-editorial { --sx: -120px; --sy: -330px; } .o-confidence { --sx: 160px; --sy: -960px; } .o-story { --sx: -60px; --sy: -480px; }
-main:has(.o-hero) { --sy: 150px; }
-@media (max-width: 760px) { main { --tile: 940px; } }
+/* the drawings fade in below the green strip */
+#new::before { background: linear-gradient(var(--cream) 35%, transparent); content: ''; height: 150px; left: 0; position: absolute; right: 0; top: 0; z-index: -1; }
+/* Section colours melt into each other instead of meeting at a line */
+.o-looks, .o-editorial, .o-confidence, .o-story { --in: 130px; background: linear-gradient(var(--cream), var(--tone) var(--in), var(--tone) calc(100% - var(--in)), var(--cream)); border: 0; margin-top: 0; }
+.o-looks, .o-confidence { --tone: var(--paper); } .o-editorial, .o-story { --tone: var(--sand); }
+.o-story { background: linear-gradient(var(--cream), var(--sand) var(--in)); }
+.o-section { padding-bottom: 48px; }
+@media (max-width: 760px) { main::before { background-size: 940px auto; } .o-looks, .o-editorial, .o-confidence, .o-story { --in: 80px; } }
