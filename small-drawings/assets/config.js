@@ -1,1 +1,1 @@
-const ORDERS = {"whatsapp": "", "sheetUrl": "", "holdHours": 24, "maxPieces": 6};
+const ORDERS = {"whatsapp": "201550604196", "sheetUrl": "https://script.google.com/macros/s/AKfycbwOJH83ihqkajmZGEOav6Lon0uFIvckgKRut2hlD2H5EnSTTLnI8VGEHv1rri9TwW8/exec", "holdHours": 24, "maxPieces": 6};
