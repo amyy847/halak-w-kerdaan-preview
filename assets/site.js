@@ -615,7 +615,7 @@ const foldText = (t) => String(t).toLowerCase().normalize('NFKD').replace(/[\u03
 const AR_WORDS = { earrings: 'حلق حلقان', bracelets: 'أساور غويشة غوايش bracelet bangle', necklaces: 'كردان عقد سلسلة' };
 const AR_STONES = [['pearl', 'لولي لؤلؤ'], ['turquoise', 'فيروز'], ['red', 'أحمر حمرا'], ['green', 'أخضر'], ['leaf', 'ورق'], ['gold', 'دهب'], ['brass', 'نحاس']];
 const searchIndex = [
-  ...Object.keys(P).map((h) => { const p = P[h], t = `${p.name} ${p.desc} ${COLS[p.col].name} ${AR_WORDS[p.col]}`; return { href: h, name: p.name, sub: money(p.price), img: p.img, text: foldText(t + AR_STONES.filter(([w]) => t.toLowerCase().includes(w)).map((x) => ' ' + x[1]).join('')) }; }),
+  ...Object.keys(P).map((h) => { const p = P[h], t = `${p.name} ${p.desc} ${COLS[p.col].name} ${AR_WORDS[p.col]}`; return { href: h, name: p.name, sub: money(p.price), img: p.img, piece: h, text: foldText(t + AR_STONES.filter(([w]) => t.toLowerCase().includes(w)).map((x) => ' ' + x[1]).join('')) }; }),
   ...SITE_LOOKS.map((l) => ({ href: l.handle, name: l.title, sub: 'Whole look', img: l.photo, text: foldText(`${l.title} ${l.ar} ${l.line} look`) })),
 ];
 function renderSearch() {
@@ -626,8 +626,9 @@ function renderSearch() {
   }
   const hits = searchIndex.filter((x) => words.every((w) => x.text.includes(w)));
   $('#search-results').innerHTML = hits.length
-    ? `<p class="muted">${hits.length} result${hits.length > 1 ? 's' : ''}</p>` + hits.map((x) => `<a class="look-row search-row" href="${x.href}.html">${img(x.img)}<span><span class="name">${esc(x.name)}</span><span class="sub">${x.sub}</span></span></a>`).join('')
+    ? `<p class="muted">${hits.length} result${hits.length > 1 ? 's' : ''}</p>` + hits.map((x) => `<a class="look-row search-row" href="${x.href}.html">${img(x.img)}<span><span class="name">${esc(x.name)}</span><span class="sub">${x.sub}${x.piece ? `<span data-stock-note="${x.piece}"></span>` : ''}</span></span></a>`).join('')
     : `<p class="muted">Nothing matches “${esc(raw)}”. Try another word.</p>`;
+  updateButtons(); // marks the reserved pieces
 }
 $('#search-input').addEventListener('input', renderSearch);
 
@@ -748,14 +749,18 @@ function hkStock(rows, now) {
   }
 
   /* ---------- What is available ---------- */
-  let stock = {}, order = load('hk-order', null), busy = false;
+  // Every page starts from what the sheet last said, so a held piece never looks available while Google answers
+  let stock = load('hk-stock', {}), order = load('hk-order', null), busy = false, changes = 0, checked = 0;
+  const setStock = (s) => { stock = s; changes += 1; save('hk-stock', s); };
   const current = () => { if (order && order.until && order.until <= Date.now()) { order = null; save('hk-order', null); } return order; };
-  const mine = (h) => !!current() && !!order.token && order.items.some((i) => i.id === h) && stock[h] !== 'sold';
+  const mine = (h) => !!current() && !!order.token && order.items.some((i) => i.id === h) && stock[h] === 'hold';
   const off = (h) => (stock[h] === 'sold' ? 'Sold' : stock[h] === 'hold' && !mine(h) ? 'Reserved' : '');
   async function refreshStock() {
+    const before = changes;
+    checked = Date.now();
     try {
       const r = await api();
-      if (r.ok) { stock = r.items; apply(); }
+      if (r.ok && before === changes) { setStock(r.items); apply(); } // an answer from before a new hold is out of date
     } catch { /* keep what we knew; the hold itself checks again */ }
   }
   function apply() {
@@ -786,6 +791,7 @@ function hkStock(rows, now) {
       if (why) b.textContent = why;
       else if (mine(b.dataset.add) && !bag.includes(b.dataset.add)) b.textContent = 'Reserved for you';
     });
+    $$('[data-stock-note]').forEach((b) => { const h = b.dataset.stockNote, why = off(h) || (mine(h) ? 'Reserved for you' : ''); b.textContent = why && ` · ${why}`; });
     $$('[data-add-look]').forEach((b) => {
       const l = lookById(b.dataset.addLook).pieces, left = l.filter((h) => !off(h));
       b.disabled = !left.length;
@@ -880,7 +886,7 @@ function hkStock(rows, now) {
     try { r = await api({ action: 'hold', items, token: (current() && order.token) || '' }); } catch { r = { ok: false, error: 'offline' }; }
     busy = false;
     if (r.error === 'taken') {
-      r.taken.forEach((h) => { stock[h] = 'hold'; });
+      setStock({ ...stock, ...Object.fromEntries(r.taken.map((h) => [h, 'hold'])) });
       if (order) order.items = order.items.filter((i) => !r.taken.includes(i.id));
       const names = r.taken.map((h) => P[h].name).join(' and ');
       apply();
@@ -894,7 +900,7 @@ function hkStock(rows, now) {
       : { order: '', token: (order && order.token) || '', until: 0, items: items.map((h) => ({ id: h, name: P[h].name, price: P[h].price })), total: sum(items) };
     order.text = message(order, f);
     save('hk-order', order);
-    if (r.ok) r.items.forEach((i) => { stock[i.id] = 'hold'; });
+    if (r.ok) setStock({ ...stock, ...Object.fromEntries(r.items.map((i) => [i.id, 'hold'])) });
     bag = [];
     apply();
     hideToast();
@@ -909,6 +915,7 @@ function hkStock(rows, now) {
       if (order.token) await api({ action: 'release', token: order.token });
     } catch { btn.disabled = false; toast("That didn't work. Please try again."); return; }
     bag = order.items.map((i) => i.id);
+    if (order.token) setStock({ ...stock, ...Object.fromEntries(bag.map((h) => [h, 'available'])) });
     order = null;
     save('hk-order', null);
     await refreshStock();
@@ -933,13 +940,16 @@ function hkStock(rows, now) {
   function fromBrowser() {
     bag = load('hk-bag', []).filter((h) => P[h]);
     order = load('hk-order', null);
+    stock = load('hk-stock', stock);
     renderBag();
     updateButtons();
   }
   fromBrowser();
-  window.addEventListener('storage', (e) => { if (e.key === 'hk-bag' || e.key === 'hk-order') fromBrowser(); });
+  window.addEventListener('storage', (e) => { if (['hk-bag', 'hk-order', 'hk-stock'].includes(e.key)) fromBrowser(); });
   window.addEventListener('pageshow', (e) => { if (e.persisted) { fromBrowser(); refreshStock(); } });
   refreshStock();
-  setInterval(() => { if (!document.hidden) refreshStock(); }, 120000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshStock(); });
+  setInterval(() => { if (!document.hidden) refreshStock(); }, 60000);
+  const comeBack = () => { if (!document.hidden && Date.now() - checked > 3000) refreshStock(); };
+  document.addEventListener('visibilitychange', comeBack);
+  window.addEventListener('focus', comeBack); // the sheet and the shop side by side
 })();
